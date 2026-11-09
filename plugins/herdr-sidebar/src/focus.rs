@@ -381,6 +381,21 @@ impl SidebarActivity {
         self.poller.reset();
     }
 
+    /// `C` / the 🏠 button: adopt the neighbouring pane's live folder right
+    /// now, releasing any manual override. Uses the pane id this reader
+    /// currently tracks (it can differ from the spawn id after a move).
+    /// `None` when not inside a herdr pane or no eligible sibling exists.
+    pub fn force_follow(&mut self, pane_list_json: &str) -> Option<String> {
+        if self.pane_id.is_empty() {
+            return None;
+        }
+        self.follower.force_follow(pane_list_json, &self.pane_id)
+    }
+
+    pub fn in_pane(&self) -> bool {
+        !self.pane_id.is_empty()
+    }
+
     pub fn poll(&mut self, follow: bool, needs_focus: bool) -> Option<String> {
         if self.pane_id.is_empty() {
             return None;
