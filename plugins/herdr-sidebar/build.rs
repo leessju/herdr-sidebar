@@ -21,14 +21,21 @@ fn main() {
         let minos = std::env::var("MACOSX_DEPLOYMENT_TARGET").unwrap_or_else(|_| "11.0".into());
         println!("cargo:rerun-if-env-changed=MACOSX_DEPLOYMENT_TARGET");
         let status = std::process::Command::new("swiftc")
-            .args(["-O", "-target", &format!("{arch}-apple-macosx{minos}"), "-o"])
+            .args([
+                "-O",
+                "-target",
+                &format!("{arch}-apple-macosx{minos}"),
+                "-o",
+            ])
             .arg(&dest)
             .arg("tools/drag-ghost.swift")
             .status();
         match status {
             Ok(s) if s.success() => return,
             Ok(s) => println!("cargo:warning=drag-ghost: swiftc failed ({s}); overlay disabled"),
-            Err(e) => println!("cargo:warning=drag-ghost: swiftc unavailable ({e}); overlay disabled"),
+            Err(e) => {
+                println!("cargo:warning=drag-ghost: swiftc unavailable ({e}); overlay disabled")
+            }
         }
     }
     std::fs::write(&dest, []).expect("write empty drag-ghost stub");
